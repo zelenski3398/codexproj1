@@ -22,13 +22,9 @@ workflow. There are no personal token/secrets to enter for this workflow; the
 repository's scoped Actions token handles the deployment. Pages and Actions
 must be allowed by the repository's organization/account policies.
 
-The repository owner previously enabled Pages. Current live deployment status must be checked in Actions; a successful local export does not establish publication. Each main push runs the checks before exporting and uploading the game. The 6 November 2026 local export is approximately 379 MiB in total, including a 342 MiB PCK; raw GIS datasets stay out of the export.
+The public site at [wingsovermalta.com](https://wingsovermalta.com/) uses **Web Lite**. It keeps the terrain, roads, airfields, towns, aircraft, single-player modes and the 1v1 arena. The loading cinematic, animated poster video and baked rural field and wall meshes and collision are omitted. Trees and the base landscape remain. The full Windows release retains the rural scenery.
 
-The cloud proxy returns a 403
-CONNECT denial for `api.github.com` and `zelenski3398.github.io`. Git read/push
-and public Godot release downloads work. This prevented changing the Pages
-setting directly or fetching the public site; it did not prevent a real local browser
-build/test. Do not interpret a successful local test as a public deployment.
+Before transport compression, the prior public PCK, WASM and loading video totalled 419,061,048 bytes. The local Lite PCK and WASM total 175,954,098 bytes, a reduction of about 58%. Browser load time also depends on the connection, cache and CPU.
 
 ## Build locally
 
@@ -50,13 +46,11 @@ is about 1.2 GB, but only the web templates are installed. It preserves a matchi
 system Godot executable. Optional locations: `GODOT_WEB_TOOLS`,
 `GODOT_DOWNLOAD_CACHE` and standard `XDG_DATA_HOME`.
 
-The build helper imports resources before exporting; it produces
-`builds/web/index.html` plus JS, WASM, PCK, audio worklets and license notices.
-Generated builds remain Git-ignored. The 6 November payload measured 397,106,717 bytes, including a 358,939,096-byte PCK. Compression and download size depend on hosting. Serve the **entire directory**
+The build helper imports resources before exporting Web Lite to `builds/web/`. Use `WINGS_WEB_PRESET=Web bash tools/build_web.sh` for the full build with the cinematic in `builds/web-full/`. Set `WINGS_WEB_OUTPUT_DIR` to choose another output directory. Compression and download size depend on hosting. Serve the **entire directory**
 over HTTP(S); opening index.html as a local file will not run the game.
 
 On Windows, open the project in Godot, install the web export templates matching
-that installed editor, then use **Project → Export → Web → Export Project**.
+that installed editor, then use **Project → Export → Web Lite → Export Project**.
 The CI website build uses the pinned engine regardless of the Windows editor
 version. Include the bundled license notices when hosting a manually exported
 copy. The cloud helper packages notices automatically.
@@ -68,7 +62,7 @@ cannot supply custom isolation headers. No service worker hides old versions.
 
 ## Browser controls
 
-The page loads the Godot intro/live poster. Its integrated Play button transitions to aircraft selection. Select a plane and Fly (or Enter), or choose Malta and an airfield. The canvas takes keyboard
+Browser Lite opens at aircraft selection after loading. Select a plane and Fly (or Enter), or choose Malta and an airfield. The full export still opens on the animated poster. The canvas takes keyboard
 focus automatically. Browser autoplay rules may keep sound silent until your
 first click or key press inside the menu. Click the game again if focus was moved
 to browser chrome. There is no separate HTML Play screen or repository link.

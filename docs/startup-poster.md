@@ -1,5 +1,7 @@
 # Live poster startup
 
+The public Browser Lite edition loads straight into aircraft selection. The poster below is available in Windows and the optional full browser export.
+
 The game opens directly on the animated **Wings Over Malta** poster. A cream/red **PLAY** panel sits within its lower-left sea area, leaving the original lower-right slogan visible. The full portrait fits the viewport with dark side margins on widescreen displays. Click Play to fade through black into the existing aircraft/main menu. **Tutorial**, above Play, launches the [continuous flight-school lesson](tutorial-flight-school.md). Tab switches between the two controls; Enter/Space activates the focused option.
 
 ![Poster with integrated Play](previews/intro-poster.png)

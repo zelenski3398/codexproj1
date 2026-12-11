@@ -1,10 +1,10 @@
 {
   "schema_version": 1,
   "original_history_snapshot": "588ac7b1b37b72014b73fe679871e790e5c79145",
-  "previous_documentation_publication": "57a4ed4e6e218313443436245db6644deed1e7a4",
-  "last_documented_commit": "23a7e5f6712b08b4247531e98c2d72328c357ac0",
-  "update_document": "2026-11-25-malta-elevation.md",
-  "review_range": "4722e0f45c969da39359005acdb804491d3de63f..23a7e5f6712b08b4247531e98c2d72328c357ac0",
-  "date": "2026-11-25",
+  "previous_documentation_publication": "37eab223186c27a67e4d3e56b8ccd9ea48b29b5e",
+  "last_documented_commit": "4fb868d59ae54bfd638b70271942f8f65601f569",
+  "update_document": "2026-12-11-browser-lite-windows.md",
+  "review_range": "23a7e5f6712b08b4247531e98c2d72328c357ac0..4fb868d59ae54bfd638b70271942f8f65601f569",
+  "date": "2026-12-11",
   "note": "Publication commits after this source boundary are included as documentation maintenance in the next review; do not attempt a self-referential commit SHA."
 }

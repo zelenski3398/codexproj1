@@ -3,8 +3,7 @@
 
 Aircraft now have [universal component failures, progressive fires and severity-based crashes](docs/universal-aircraft-damage.md), including independent SM.79 engines and non-explosive engine-out gliding.
 
-Startup and return to the title show the supplied live poster as a continuous forward-and-return animation, accompanied by the supplied **Dawn’s Quiet Courage** soundtrack, with **Play integrated into the artwork**. Play fades into the existing main menu. See the [startup guide and previews](docs/startup-poster.md).
-Startup opens directly on the animated poster. The browser plays the full loading cinematic before opening the poster. Use **Enable intro sound** to hear its soundtrack or **Skip intro** to go straight to the game once it is ready. [Loading video setup](docs/startup-poster.md).
+The Windows and full browser builds open on the animated poster with **Dawn’s Quiet Courage**. The public browser Lite build opens at the aircraft menu after loading. [Startup guide](docs/startup-poster.md)
 The primary **Free Roam** action opens Malta on foot beside the selected aircraft inside a hangar. **E** boards/exits; **V** requests recovery after an aircraft loss. Pilot health is independent of aircraft HP. [Hangar departures, survival, recovery and poster fixes](docs/pilot-survival-and-recovery.md).
 
 A single-player 3D **Godot 4 / GDScript** flight prototype set at a fictional RAF
@@ -92,10 +91,10 @@ After securing a flight mission’s objectives, return to a friendly runway/apro
 
 ## Development history and update boundary
 
-**Latest documented commit:** [`23a7e5f6712b08b4247531e98c2d72328c357ac0`](https://github.com/zelenski3398/codexproj1/commit/23a7e5f6712b08b4247531e98c2d72328c357ac0)
+**Latest documented commit:** [`4fb868d59ae54bfd638b70271942f8f65601f569`](https://github.com/zelenski3398/codexproj1/commit/4fb868d59ae54bfd638b70271942f8f65601f569)
 
 Read the [complete history and architecture](docs/WWII-Malta-Development-Complete.md),
-[mainland elevation update](docs/development-updates/2026-11-25-malta-elevation.md)
+[Browser Lite and Windows release update](docs/development-updates/2026-12-11-browser-lite-windows.md)
 and [four supplied diagram concepts](docs/development-updates/reference-diagrams.md).
 The original report remains frozen at `588ac7b`; later changes are tracked in the
 [incremental journal](docs/development-updates/README.md) and [machine-readable state](docs/development-updates/state.json).
@@ -104,9 +103,9 @@ For the next documentation update, verify this boundary is an ancestor, then ins
 only commits after it:
 
 ```sh
-git merge-base --is-ancestor 23a7e5f6712b08b4247531e98c2d72328c357ac0 HEAD
-git log --reverse --date=iso-strict --format='%h %aI %s' 23a7e5f6712b08b4247531e98c2d72328c357ac0..HEAD
-git diff --stat 23a7e5f6712b08b4247531e98c2d72328c357ac0..HEAD
+git merge-base --is-ancestor 4fb868d59ae54bfd638b70271942f8f65601f569 HEAD
+git log --reverse --date=iso-strict --format='%h %aI %s' 4fb868d59ae54bfd638b70271942f8f65601f569..HEAD
+git diff --stat 4fb868d59ae54bfd638b70271942f8f65601f569..HEAD
 ```
 
 For every project update, update this README and the relevant guides, append a
@@ -120,27 +119,26 @@ the original full-history reconstruction unless earlier evidence changes.
 
 [Download First Sortie for Windows (64-bit)](https://github.com/zelenski3398/codexproj1/releases/latest/download/First-Sortie-Windows-x64.zip).
 Extract the ZIP and run **First-Sortie.exe**. This portable, unsigned build
-bundles the game assets and targets 64-bit Windows 10 or 11 with OpenGL 3.3.
+bundles the full scenery and the **Multiplayer → 1v1 Dogfight** client. It targets 64-bit Windows 10 or 11 with OpenGL 3.3.
 [Release notes and SHA-256 checksum](https://github.com/zelenski3398/codexproj1/releases/latest).
 
 ## Browser version and free hosting
 
-A single-threaded Godot web export opens directly to the game’s main menu.
+The public **Browser Lite** build opens directly to the aircraft menu. It keeps free roam, the missions and 1v1, with simpler countryside scenery. The measured startup files dropped from about 400 MiB to 168 MiB before transport compression.
 The browser guide uses **F to fire** so W + firing cannot close the tab via
 Ctrl+W. Desktop Ctrl firing and all existing flight/landing controls are preserved.
 A bundled free font supplies arrows and aiming-marker glyphs in browsers.
 
-Play at [zelenski3398.github.io/codexproj1/](https://zelenski3398.github.io/codexproj1/).
+Play at [wingsovermalta.com](https://wingsovermalta.com/).
 GitHub Pages deployment is enabled; pushes to `main` automatically rebuild it.
-The cloud proxy blocks direct access to the public Pages domain, so browser
-checks run against the actual release WebAssembly/WebGL build locally.
+Browser checks use the release WebAssembly/WebGL build.
 
 See [web build, deployment and validation details](docs/web-hosting.md).
 The workflow also saves a downloadable **first-sortie-web** artifact. The publishing checks run from `tests/publishing_checks.json`; failures retain a **godot-check-logs** artifact and job summary. [Local reproduction and diagnostics](docs/web-hosting.md#publishing-checks-and-failure-logs).
 
 ## Multiplayer 1v1 Dogfight
 
-Open **Multiplayer → 1v1 Dogfight** from the main menu. The browser client is included in the GitHub Pages build. Both players need the same secure `wss://` server address to create guests and start a match. A public server is currently unconfigured. [Play locally or host a match](docs/multiplayer-dogfight.md).
+Open **Multiplayer → 1v1 Dogfight** from the main menu. The Browser Lite and Windows clients can join the same 1v1 server. In each lobby, enter the same secure `wss://` address, then create a guest to start a match. A public server is currently unconfigured. [Play locally or host a match](docs/multiplayer-dogfight.md).
 
 ## Music and aircraft audio
 
