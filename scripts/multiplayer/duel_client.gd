@@ -2,6 +2,9 @@ class_name DuelClient
 extends Node3D
 
 signal closed
+const CLIENT_SETTINGS := "user://duel_client.cfg"
+const DEFAULT_SERVER := "res://duel-server.txt"
+var client_settings := ConfigFile.new()
 var socket: WebSocketPeer
 var endpoint := ""
 var credential: Dictionary = {}
@@ -54,13 +57,19 @@ func _ready() -> void:
 	stack.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	stack.add_theme_constant_override("separation", 8)
 	scroll.add_child(stack)
-	endpoint = OS.get_environment("WINGS_DUEL_URL")
+	endpoint = OS.get_environment("WINGS_DUEL_URL").strip_edges()
+	var packaged := FileAccess.get_file_as_string(DEFAULT_SERVER).strip_edges() if FileAccess.file_exists(DEFAULT_SERVER) else ""
 	if OS.has_feature("web"):
-		var configured: Variant = JavaScriptBridge.eval("window.WINGS_DUEL_URL || ''", true)
-		endpoint = str(configured)
+		endpoint = str(JavaScriptBridge.eval("window.WINGS_DUEL_URL || ''", true)).strip_edges()
 		storage_available = bool(JavaScriptBridge.eval("(()=>{try{localStorage.setItem('wings-duel-test','1');localStorage.removeItem('wings-duel-test');return true}catch{return false}})()", true))
-	if endpoint.is_empty():
-		endpoint = str(JavaScriptBridge.eval("(location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host + '/duel'", true)) if OS.has_feature("web") else "ws://127.0.0.1:9074"
+		if endpoint.is_empty(): endpoint = packaged
+		if endpoint.is_empty():
+			endpoint = str(JavaScriptBridge.eval("location.protocol === 'http:' ? 'ws://' + location.host + '/duel' : ''", true))
+	else:
+		client_settings.load(CLIENT_SETTINGS)
+		if endpoint.is_empty():
+			endpoint = str(client_settings.get_value("connection", "endpoint", ""))
+		if endpoint.is_empty(): endpoint = packaged
 	_render()
 	if not endpoint.is_empty(): _connect_server.call_deferred(endpoint)
 
@@ -76,11 +85,15 @@ func _connect_server(url: String) -> void:
 	if endpoint != clean:
 		credential.clear()
 	endpoint = clean
-	if storage_available and credential.is_empty():
-		var saved: Variant = JavaScriptBridge.eval("(()=>{try{return localStorage.getItem(%s)}catch{return null}})()" % JSON.stringify(_storage_key()), true)
-		if saved is String:
-			var parsed: Variant = JSON.parse_string(saved)
-			if parsed is Dictionary: credential = parsed
+	if credential.is_empty():
+		if storage_available:
+			var saved: Variant = JavaScriptBridge.eval("(()=>{try{return localStorage.getItem(%s)}catch{return null}})()" % JSON.stringify(_storage_key()), true)
+			if saved is String:
+				var parsed: Variant = JSON.parse_string(saved)
+				if parsed is Dictionary: credential = parsed
+		elif not OS.has_feature("web"):
+			var saved: Variant = client_settings.get_value("profiles", endpoint.sha256_text(), {})
+			if saved is Dictionary: credential = saved
 	socket = WebSocketPeer.new()
 	socket.inbound_buffer_size = 65536
 	socket.outbound_buffer_size = 32768
@@ -99,9 +112,16 @@ func _storage_key() -> String:
 
 
 func _persist() -> void:
-	if not storage_available: return
-	storage_available = bool(JavaScriptBridge.eval("(()=>{try{localStorage.setItem(%s,%s);return true}catch{return false}})()" % [
-		JSON.stringify(_storage_key()), JSON.stringify(JSON.stringify(credential))], true))
+	if not OS.has_feature("web"):
+		client_settings.set_value("connection", "endpoint", endpoint)
+		client_settings.set_value("profiles", endpoint.sha256_text(), null if credential.is_empty() else credential)
+		client_settings.save(CLIENT_SETTINGS)
+	elif storage_available:
+		if credential.is_empty():
+			JavaScriptBridge.eval("try{localStorage.removeItem(%s)}catch{}" % JSON.stringify(_storage_key()), true)
+		else:
+			storage_available = bool(JavaScriptBridge.eval("(()=>{try{localStorage.setItem(%s,%s);return true}catch{return false}})()" % [
+				JSON.stringify(_storage_key()), JSON.stringify(JSON.stringify(credential))], true))
 
 
 func _process(_delta: float) -> void:
@@ -145,7 +165,7 @@ func _receive(event: Dictionary) -> void:
 			reconnect = false
 			if event.get("invalid", false):
 				credential.clear()
-				if storage_available: JavaScriptBridge.eval("try{localStorage.removeItem(%s)}catch{}" % JSON.stringify(_storage_key()), true)
+				_persist()
 			_set_notice(str(event.text))
 			_render()
 		"notice": _set_notice(str(event.text))
@@ -227,7 +247,8 @@ func _render() -> void:
 		if handshake and credential.is_empty() and socket != null:
 			var guest_name := _input_field("Guest display name", "", 24)
 			_button("Create guest", func(): _send({"type":"create", "name":guest_name.text}))
-		_heading("Clearing browser data or changing browsers can lose this guest profile." if storage_available else "Temporary guest · browser storage is unavailable.")
+		if OS.has_feature("web"):
+			_heading("Clearing browser data or changing browsers can lose this guest profile." if storage_available else "Temporary guest · browser storage is unavailable.")
 		_button("Back to main menu", closed.emit)
 		return
 	if not current.is_empty():
@@ -236,7 +257,7 @@ func _render() -> void:
 	_heading("Guest · " + _name(state.profile), 20)
 	var display_name := _input_field("New display name", state.profile.name, 24)
 	_button("Rename", func(): _send({"type":"rename","name":display_name.text}))
-	if not storage_available: _heading("Temporary guest · browser storage is unavailable.")
+	if OS.has_feature("web") and not storage_available: _heading("Temporary guest · browser storage is unavailable.")
 	_career(state.stats)
 	if state.has("invite"):
 		var invite: Dictionary = state.invite

@@ -6,7 +6,7 @@ signal completed
 @export var menu_fade_seconds: float = 1.6
 @export var decode_video: bool = true
 const POSTER = preload("res://assets/intro/malta_poster.png")
-const MOVIE = preload("res://assets/intro/malta_poster.ogv")
+const MOVIE_PATH = "res://assets/intro/malta_poster.ogv"
 enum Phase { POSTER, LEAVING, MENU, DONE }
 var phase: Phase = Phase.POSTER
 var elapsed: float = 0.0
@@ -48,7 +48,7 @@ func _ready() -> void:
 	artwork.add_child(still)
 	still.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	movie = VideoStreamPlayer.new()
-	movie.stream = MOVIE
+	movie.stream = load(MOVIE_PATH) as VideoStream
 	movie.expand = true
 	movie.loop = true
 	movie.bus = &"Music"

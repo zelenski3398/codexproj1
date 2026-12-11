@@ -59,7 +59,7 @@ func _ready() -> void:
 		show_intro()
 
 func show_intro() -> void:
-	if is_instance_valid(startup_intro):
+	if OS.has_feature("lite") or is_instance_valid(startup_intro):
 		return
 	selector.active = false
 	startup_intro = GameIntro.new()

@@ -89,13 +89,14 @@ func _ready() -> void:
 	wartime_villages = WartimeVillages.new()
 	wartime_villages.terrain_root = terrain
 	add_child(wartime_villages)
-	countryside = MaltaCountryside.new()
-	add_child(countryside)
+	if not OS.has_feature("lite"):
+		countryside = MaltaCountryside.new()
+		add_child(countryside)
 	landscape_details = MaltaLandscapeDetails.new()
 	landscape_details.world = self
 	add_child(landscape_details)
 	terrain_appearance.debug_mode_changed.connect(func(enabled: bool):
-		countryside.visible = not enabled
+		if is_instance_valid(countryside): countryside.visible = not enabled
 		landscape_details.visible = not enabled
 		mosta_village.visible = not enabled
 		wartime_villages.visible = not enabled

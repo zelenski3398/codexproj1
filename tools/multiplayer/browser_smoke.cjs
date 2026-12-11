@@ -27,8 +27,7 @@ async function open(context) {
   page.on('pageerror', e => {browserErrors.push(e.message); console.error(e.message);});
   page.on('console', m => { if (m.type()==='error' && !m.text().includes('favicon')) {browserErrors.push(m.text()); console.error(m.text());} });
   await page.goto(url);
-  await page.getByRole("button", {name:"Skip intro"}).click();
-  await wait(page,()=>window.firstSortieReady);
+
   await menu(page);
   console.log('Opened multiplayer menu');
   return page;
@@ -46,6 +45,9 @@ const wait = async (page,fn,arg) => {
 const state = page => page.evaluate(()=>window.firstSortieState);
 const duel = async page => (await state(page)).duel;
 async function menu(page) {
+  const skipIntro = page.getByRole('button', {name:'Skip intro'});
+  if (await skipIntro.isVisible()) await skipIntro.click();
+  await wait(page,()=>window.firstSortieReady);
   await wait(page,()=>window.firstSortieState && (window.firstSortieState.startup_intro?.play_button || window.firstSortieState.multiplayer_button));
   const initial = await state(page);
   if (initial.startup_intro?.active) {
